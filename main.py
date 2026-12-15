@@ -3,6 +3,7 @@ import math
 import pygame
 
 from constants import *
+from game import Game
 
 pygame.init()
 
@@ -25,7 +26,7 @@ BETWEEN_CIRCLE_PADDING = BOARD_WIDTH * 0.02
 LEFT_CLICK = 1
 
 
-def conversion_logic(mouse_x: int, mouse_y: int) -> int:
+def column_conversion_logic(mouse_x: int, mouse_y: int) -> int:
     """
     Maps a coordinate to a column in connect 4
 
@@ -58,6 +59,11 @@ def conversion_logic(mouse_x: int, mouse_y: int) -> int:
     return -1
 
 
+font = pygame.font.Font(None, 35)
+
+coin_colours = {0: "gray", 1: "red", 2: "yellow"}
+
+game = Game()
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -65,18 +71,24 @@ while running:
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == LEFT_CLICK:
             mouse_x, mouse_y = event.pos
-            col = conversion_logic(mouse_x, mouse_y)
+            col = column_conversion_logic(mouse_x, mouse_y)
             print(f"Column {col}")
+            if col != -1:
+                game.play_coin(game.turn, col)
 
     screen.fill("white")
-
     pygame.draw.rect(screen, "blue", (BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT))
+
+    surface = font.render(f"Turn of player {game.turn}", True, (0, 0, 0))
+    rect = surface.get_rect(center=(100, 100))
+    screen.blit(surface, (100, 100))
 
     circle_x = BOARD_X + BOARD_PADDING_X
     circle_y = BOARD_Y + BOARD_PADDING_Y
     for row in range(CONNECT_FOUR_ROWS):
         for col in range(CONNECT_FOUR_COLS):
-            pygame.draw.circle(screen, "gray", (circle_x, circle_y), CIRCLE_RADIUS)
+            coin_colour = coin_colours[game.board[row][col]]
+            pygame.draw.circle(screen, coin_colour, (circle_x, circle_y), CIRCLE_RADIUS)
             circle_x += CIRCLE_RADIUS * 2 + BETWEEN_CIRCLE_PADDING
         circle_y += CIRCLE_RADIUS + BOARD_PADDING_Y
         circle_x = BOARD_X + BOARD_PADDING_X

@@ -6,7 +6,7 @@ class Game:
         self.board = [
             [0 for x in range(CONNECT_FOUR_COLS)] for y in range(CONNECT_FOUR_ROWS)
         ]
-        self.turn = 0
+        self.turn = 1
         self.free = [
             CONNECT_FOUR_ROWS - 1 for x in range(CONNECT_FOUR_ROWS)
         ]  # highlights which row is free for each column
@@ -20,6 +20,8 @@ class Game:
         print(self.free)
         if self.check_win(row, column, player):
             print("win")
+
+        self.turn = 1 if self.turn == 2 else 2
 
         return True
 
